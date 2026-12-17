@@ -61,6 +61,25 @@ test("The offline assistant uses the Drive catalog for counts, originals and mis
   assert.match(answer("Is there a Kubernetes certificate?").text, /couldn’t find/);
 });
 
+test("Internship queries return the matching employer, period and work", () => {
+  const history = answer("Where did he intern?").text;
+  assert.match(history, /Prompt Engineering Intern/);
+  assert.match(history, /Machine Learning Intern/);
+  assert.doesNotMatch(history, /undefined|null/);
+  assert.match(answer("ML internship").text, /InternPe.*Jun 2026.*Aug 2026/);
+  assert.match(answer("InternPe").text, /car price predictor/);
+  assert.match(answer("InAmigos").text, /InAmigos Foundation.*Oct 2026.*2 weeks/);
+  assert.match(answer("Prompt engineering internship").text, /output formats/);
+});
+
+test("Internship answers link to the matching certificates", () => {
+  for (const name of ["Infotact", "Tech Vedhu"]) {
+    const result = answer("Where did he intern at " + name + "?");
+    assert.ok(result.text.includes(name));
+    assert.ok(result.actions.some((a) => a.url === searchCertificates(name, "Internships")[0].credential));
+  }
+});
+
 test("Misspellings, project follow-ups and navigation", () => {
   assert.match(answer("IPL project GitHub").text, /No public repository/);
   assert.match(answer("AssetFlow demo").text, /No verified live demo/);

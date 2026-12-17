@@ -265,6 +265,8 @@ export function answer(question: string, previous?: string): Answer {
       "internship",
       "internships",
       "career",
+      "inamigos",
+      "internpe",
       "infotact",
       "vedhu",
       "freelance",
@@ -275,15 +277,24 @@ export function answer(question: string, previous?: string): Answer {
     )
   ) {
     const list = experiences.filter(
-      (e) => has(normalize(e.company).split(" ")[0]) || (has("freelance") && e.type === "freelance"),
+      (e) => (e.company && has(normalize(e.company).split(" ")[0])) ||
+        (has("vedhu") && e.company?.includes("Vedhu")) || (has("freelance") && e.type === "freelance") ||
+        (e.type === "internship" && has(normalize(e.title).replace(/ intern$/, ""))) ||
+        (has("ml") && e.title === "Machine Learning Intern"),
     );
     const jobs = list.length
       ? list
       : experiences.filter((e) => !has("intern", "internship", "internships") || e.type === "internship");
     return {
-      text: jobs.map((e) => `${e.title} · ${e.company} (${e.period})\n${e.description}`).join("\n\n"),
+      text: jobs.map((e) => [
+        [e.title, e.company, e.period].filter(Boolean).join(" · "),
+        e.description,
+      ].filter(Boolean).join("\n")).join("\n\n"),
       actions: [
         section("Work history", "experience"),
+        ...jobs.flatMap((job) => job.certificate
+          ? [{ label: job.certificate.organization + " certificate", url: job.certificate.credential }]
+          : []),
         ...(has("fiverr", "freelance") ? [{ label: "Fiverr", url: profile.fiverr }] : [resume]),
       ],
     };

@@ -1,0 +1,80 @@
+[
+  {
+    "id": 5,
+    "title": "Prompt Engineering Intern",
+    "description": "Tested how context, constraints and output formats affect AI responses.",
+    "bullets": [
+      "Created ten prompts for everyday tasks and evaluated the usefulness of each response.",
+      "Designed a four-step interview preparation workflow that turns a job description into a study plan and practice activities."
+    ],
+    "type": "internship",
+    "company": "InAmigos Foundation",
+    "period": "Oct 2026 ? 2 weeks"
+  },
+  {
+    "id": 6,
+    "title": "Machine Learning Intern",
+    "bullets": [
+      "Trained a Random Forest model with Python, Pandas and Scikit-learn and deployed the car price predictor as a Streamlit app.",
+      "Used classification techniques to distinguish spam from legitimate email."
+    ],
+    "type": "internship",
+    "company": "InternPe",
+    "period": "Jun 2026 ? Aug 2026",
+    "description": "Built a car price predictor and an email spam detector using machine learning."
+  },
+  {
+    "id": 2,
+    "title": "Python Development Intern",
+    "company": "Infotact Solutions",
+    "period": "25 Dec 2025 – 25 Mar 2026",
+    "location": "Remote",
+    "description": "Developed Python applications using object-oriented programming and data structures.",
+    "bullets": [
+      "Implemented file handling and exception handling for internship assignments.",
+      "Debugged applications and documented the code for delivery."
+    ],
+    "type": "internship",
+    "certificateId": "1JlUqdc5WFkkMJ7Ll7kmXWFJWpQIOoh1P"
+  },
+  {
+    "id": 1,
+    "title": "Full Stack Development Intern",
+    "company": "Tech Vedhu Pvt. Ltd.",
+    "period": "6 Sep – 4 Nov 2025",
+    "location": "Bengaluru",
+    "description": "Built responsive React and Node.js applications, including a weather app that used an API.",
+    "bullets": [
+      "Connected frontend interfaces to REST APIs and worked with MySQL and MongoDB.",
+      "Used Git and GitHub to track changes and collaborate with the development team."
+    ],
+    "type": "internship",
+    "certificateId": "1Rh-ilezEHi__uWiOr4VgKmVW3GE5Qg6C"
+  },
+  {
+    "id": 3,
+    "title": "Freelance Developer",
+    "company": "Fiverr",
+    "period": "2024 – Present",
+    "location": "Remote",
+    "description": "Build portfolio websites, React dashboards and full-stack applications for clients.",
+    "bullets": [
+      "Integrate AI features and backend APIs into client applications.",
+      "Manage client communication and delivery schedules."
+    ],
+    "type": "freelance"
+  },
+  {
+    "id": 4,
+    "title": "Full Stack Developer",
+    "company": "Personal & Open Source Projects",
+    "period": "2023 – Present",
+    "location": "Remote",
+    "description": "Built 20+ applications across web development, AI and automation.",
+    "bullets": [
+      "Developed interfaces with React and APIs with Node.js, Flask and FastAPI.",
+      "Implemented streaming chat in Nemo and real-time messaging in Pingback."
+    ],
+    "type": "project"
+  }
+]

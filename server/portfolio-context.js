@@ -5,7 +5,7 @@ module.exports = {
   roles: ["Full Stack Developer", "AI Developer", "Python Developer", "Data Analyst"],
   tagline: "Building intelligent software with modern technologies.",
   objective:
-    "Results-driven Computer Science undergraduate (Anna University, 2027) with hands-on production experience in React.js, Node.js, Python, Flask, and FastAPI. Proven track record through internships at Infotact Solutions and Tech Vedhu, freelance client deliveries on Fiverr, and multiple shipped AI-powered web applications.",
+    "Results-driven Computer Science undergraduate (Anna University, 2027) with hands-on production experience in React.js, Node.js, Python, Flask, and FastAPI. Proven track record through internships at InAmigos Foundation, InternPe, Infotact Solutions and Tech Vedhu, freelance client deliveries on Fiverr, and multiple shipped AI-powered web applications.",
   bio: "Computer Science Engineering student (Anna University, 2027) focused on full stack development, artificial intelligence, automation, data analytics, and modern web experiences.",
   location: "Bargur, Tamil Nadu, India",
   education: "B.E Computer Science at PSV College of Engineering & Technology (Anna University)",
@@ -29,27 +29,7 @@ module.exports = {
     twitter: "https://x.com/SanjeevanS19400",
     resume: "/documents/Sanjeevan_Resume_ATS.pdf",
   },
-  experience: [
-    {
-      title: "Full Stack Development Intern",
-      company: "Tech Vedhu Pvt. Ltd.",
-      period: "Sep – Nov 2025",
-      location: "Bengaluru",
-      bullets: [
-        "Built responsive web apps with React.js, Node.js, HTML/CSS, and MySQL/MongoDB; integrated REST APIs and backend logic.",
-        "Applied version control with Git/GitHub and followed industry coding standards in a collaborative team environment.",
-      ],
-    },
-    {
-      title: "Python Development Intern",
-      company: "Infotact Solutions",
-      period: "Dec 2025 – Mar 2026",
-      bullets: [
-        "Developed Python applications using OOP, data structures, file handling, and exception handling for real-world assignments.",
-        "Delivered documented, production-ready code and improved debugging and problem-solving through structured internship projects.",
-      ],
-    },
-  ],
+  experience: require("./experience.json"),
   skills: {
     frontend: ["React.js", "Tailwind CSS", "HTML5", "CSS3", "JavaScript (ES6+)"],
     backend: ["Node.js", "Flask", "FastAPI", "REST APIs", "WebSockets", "SSE", "Python"],

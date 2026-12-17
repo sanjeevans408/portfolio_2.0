@@ -154,7 +154,7 @@ The [seed script](server/seed.js) **deletes all existing project records** befor
 | To change | Edit |
 | --- | --- |
 | Bio, roles, résumé path and social links | [profile.ts](src/data/profile.ts), [socials.ts](src/data/socials.ts) and [public/documents](public/documents) |
-| Education, work, awards and services | [experience.ts](src/data/experience.ts), [achievements.ts](src/data/achievements.ts) and [services.ts](src/data/services.ts) |
+| Education, work, awards and services | [experience.ts](src/data/experience.ts), [work history](server/experience.json), [achievements.ts](src/data/achievements.ts) and [services.ts](src/data/services.ts) |
 | Certificate catalog | [certificates.json](server/certificates.json) supplies both assistants and the website. Add the title, category, Drive file ID and available issuer or date, then rebuild. New files in Drive are not indexed automatically. [certificates.ts](src/data/certificates.ts) holds the folder link and other training. |
 | Technologies and related work | [skills.ts](src/data/skills.ts) and the skill groups, descriptions and matching rules in [lab.ts](src/data/lab.ts) |
 | Project cards, screenshots and links | [projects.ts](src/data/projects.ts) and [public/images/projects](public/images/projects) |

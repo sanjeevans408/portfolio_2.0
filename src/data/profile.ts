@@ -12,7 +12,7 @@ export const profile = {
 
   tagline: "Building intelligent software with modern technologies.",
 
-  objective: `Results-driven Computer Science undergraduate (Anna University, 2027) with hands-on production experience in React.js, Node.js, Python, Flask, and FastAPI. Proven track record through internships at Infotact Solutions and Tech Vedhu, freelance client deliveries on Fiverr, and multiple shipped AI-powered web applications. Eager to bring strong technical execution and real-time development skills to a dynamic engineering team.`,
+  objective: `Results-driven Computer Science undergraduate (Anna University, 2027) with hands-on production experience in React.js, Node.js, Python, Flask, and FastAPI. Proven track record through internships at InAmigos Foundation, InternPe, Infotact Solutions and Tech Vedhu, freelance client deliveries on Fiverr, and multiple shipped AI-powered web applications. Eager to bring strong technical execution and real-time development skills to a dynamic engineering team.`,
 
   email: "sanjeevan28060@gmail.com",
 
