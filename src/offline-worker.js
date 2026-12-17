@@ -19,11 +19,13 @@ self.addEventListener("activate", event => {
 
 self.addEventListener("fetch", event => {
   const request = event.request;
-  if (request.method !== "GET" || !urls.includes(request.url)) return;
+  // Section links such as /#certificates all navigate to the cached home page.
+  const url = request.url.split("#", 1)[0];
+  if (request.method !== "GET" || !urls.includes(url)) return;
   event.respondWith((async () => {
     const cache = await caches.open(cacheName);
     // Module and font requests can carry a different Origin header than
     // install-time fetches. These exact, same-origin files are public.
-    return await cache.match(request, { ignoreVary: true }) ?? fetch(request);
+    return await cache.match(url, { ignoreVary: true }) ?? fetch(request);
   })());
 });

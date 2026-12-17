@@ -1,7 +1,7 @@
 import { profile } from "../data/profile";
 import { projects, futureProjects, type Project } from "../data/projects";
 import { experiences, education } from "../data/experience";
-import { certificates } from "../data/certificates";
+import { additionalTraining, certificateFolder, certificateInfo, certificates } from "../data/certificates";
 import { services } from "../data/services";
 import { socials } from "../data/socials";
 import { applications, modules, related, studies } from "../data/lab";
@@ -42,6 +42,52 @@ const aliases: Record<string, string[]> = {
   "web-scraper-extract01": ["scraper", "scraping", "extract01", "extract 01", "csv"],
   "gym-management-system": ["gym", "fitness", "membership", "stripe"],
 };
+
+const certificateNoise = new Set(
+  (
+    "a all an and any are about available can certificate certificates certification certifications " +
+    "credential credentials did do does earned file files for from get give drive has have he " +
+    "his i in is issued link links list many me my of on open please portfolio preview sanjeevan show tell the " +
+    "there to what when where which who with you your how completed received by " +
+    "see find navigate take jump scroll view share"
+  ).split(" "),
+);
+
+function certificateAnswer(tokens: string[]): Answer {
+  const terms = tokens
+    .filter((token) => !certificateNoise.has(token) && token.length > 1)
+    .map((term) => term.replace(/^(workshop|hackathon|course|internship|event)s$/, "$1"));
+  const match = (label: string) => {
+    const words = normalize(label).split(" ");
+    return terms.every((term) =>
+      words.some((word) => word === term || word === term + "s" || (term.length >= 5 && similar(word, term))),
+    );
+  };
+  const matches = certificates.filter((c) => match([c.title, c.category, certificateInfo(c)].join(" ")));
+  const actions: Action[] = [section("Certificates", "certificates")];
+  if (!matches.length) {
+    const other = additionalTraining.filter((c) => match([c.title, c.organization, c.date].join(" ")));
+    return {
+      text: other.length
+        ? "Listed without a Drive file\n" +
+          other.map((c) => [c.title, c.organization, c.date].join(" · ")).join("\n")
+        : "I couldn’t find a matching certificate in the portfolio. Try an issuer, course or event name.",
+      actions,
+    };
+  }
+  const headings = matches.slice(0, 5).map((c) => [c.title, certificateInfo(c)].join(" · "));
+  if (matches.length <= 5) {
+    for (const item of matches) actions.push({ label: item.title, url: item.credential });
+  } else {
+    actions.push({ label: "Drive folder", url: certificateFolder });
+  }
+  const count = matches.length === 1 ? "1 certificate" : matches.length + " certificates";
+  return {
+    text:
+      count + " on Google Drive" + (matches.length > 5 ? " · Showing 5" : "") + "\n" + headings.join("\n"),
+    actions,
+  };
+}
 
 export function answer(question: string, previous?: string): Answer {
   const q = normalize(question);
@@ -101,6 +147,33 @@ export function answer(question: string, previous?: string): Answer {
     };
   if (has("resume", "cv", "curriculum vitae"))
     return { text: "Sanjeevan’s résumé is available as a PDF.", actions: [resume] };
+  if (
+    has(
+      "certificate",
+      "certificates",
+      "certification",
+      "certifications",
+      "credential",
+      "credentials",
+      "hackathon",
+      "hackathons",
+      "workshop",
+      "workshops",
+      "hackace",
+      "hacknima",
+      "prasunethon",
+      "morrow",
+      "kaggle",
+      "coursera",
+      "aws",
+      "hackerrank",
+      "oracle",
+      "udemy",
+    ) &&
+    !["open certificates", "go to certificates", "open credentials"].includes(q)
+  ) {
+    return certificateAnswer(q.replace(/\bgoogle drive\b/g, "").split(" "));
+  }
   if (has("how many years", "years of experience", "how long"))
     return {
       text: `The portfolio lists ${profile.stats.yearsExperience} years building software. His project work dates from ${experiences.find((e) => e.type === "project")?.period}.`,
@@ -185,40 +258,6 @@ export function answer(question: string, previous?: string): Answer {
       actions: [section("Developer identity", "about")],
     };
   if (
-    has(
-      "certification",
-      "certificates",
-      "certificate",
-      "credential",
-      "hackathon",
-      "workshop",
-      "hackace",
-      "hacknima",
-      "kaggle",
-      "coursera",
-      "aws",
-      "hackerrank",
-    )
-  ) {
-    const matching = certificates.filter((c) =>
-      tokens.some(
-        (t) =>
-          t.length > 2 &&
-          !["the", "his", "and", "for", "about", "certification", "certificate", "workshop"].includes(t) &&
-          normalize(c.title + " " + c.organization)
-            .split(" ")
-            .includes(t),
-      ),
-    );
-    const list = matching.length ? matching : certificates;
-    return {
-      text:
-        "Portfolio credentials\n" +
-        list.map((c) => c.title + " · " + c.organization + " (" + c.date + ")").join("\n"),
-      actions: [section("Certificates", "certificates")],
-    };
-  }
-  if (
     !named.length &&
     has(
       "experience",
@@ -294,7 +333,7 @@ export function answer(question: string, previous?: string): Answer {
     };
   if (has("achievements", "stats", "how many", "accomplishments"))
     return {
-      text: `${profile.stats.projects} projects shipped, ${profile.stats.technologies} technologies explored, ${profile.stats.certificates} certificates earned and ${profile.stats.yearsExperience} years building. The portfolio features ${projects.length} projects.`,
+      text: `${profile.stats.projects} projects shipped, ${profile.stats.technologies} technologies explored, ${profile.stats.certificates} certificates on Drive and ${profile.stats.yearsExperience} years building. The portfolio features ${projects.length} projects.`,
       actions: [section("Achievements", "achievements")],
     };
   const skill = Object.keys(applications).find((name) =>

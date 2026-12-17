@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
 
 export default function Dialog({
@@ -13,7 +13,8 @@ export default function Dialog({
   className?: string;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  // Close before React removes the node so the browser can restore focus to the opener.
+  useLayoutEffect(() => {
     const el = ref.current!;
     el.showModal();
     return () => el.close();

@@ -1,3 +1,5 @@
+import { certificates } from "./certificates";
+
 export const profile = {
   name: "Sanjeevan M",
 
@@ -44,7 +46,7 @@ export const profile = {
 
   stats: {
     projects: "20+",
-    certificates: "12+",
+    certificates: String(certificates.length),
     technologies: "25+",
     yearsExperience: "2+",
   },

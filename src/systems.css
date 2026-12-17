@@ -280,24 +280,164 @@ details li {
   justify-content: start;
   font-size: 13px;
 }
-.credentials > button,
-.credentials > div {
-  font-size: 15px;
-  font-weight: 650;
+.credentials {
+  min-width: 0;
+  scroll-margin-top: 12px;
+}
+.certificate-heading,
+.certificate-pages,
+.certificate-filters label,
+.offline-note {
   display: flex;
   align-items: center;
-  text-align: left;
+  gap: 10px;
+}
+.certificate-heading {
+  flex-wrap: wrap;
   justify-content: space-between;
+  margin-bottom: 20px;
+}
+.certificate-heading h3 {
+  margin: 0;
+  gap: 9px;
+}
+.certificate-heading h3 span {
+  padding: 4px 8px;
+  background: #65f5e210;
+  border-radius: 8px;
+  letter-spacing: 0;
+  color: var(--aqua);
+  font-size: 14px;
+}
+.certificate-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 9px;
+  margin-bottom: 6px;
+}
+.certificate-filters label {
+  position: relative;
+  padding: 0 12px;
+  min-width: 0;
+  color: var(--muted);
+  border-radius: 11px;
+  background: #060c19;
+  border: 1px solid var(--line);
+}
+.certificate-filters label:focus-within {
+  border-color: var(--aqua);
+}
+.certificate-filters input,
+.certificate-filters select {
+  min-width: 0;
+  width: 100%;
+  height: 43px;
+  background: transparent;
+  font-size: 14px;
+  color: var(--text);
+  outline: none;
+}
+.certificate-filters select {
+  appearance: none;
+  cursor: pointer;
+  padding-right: 23px;
+}
+.certificate-filters option {
+  background: #0c1428;
+}
+.certificate-filters select + svg {
+  position: absolute;
+  right: 10px;
+  pointer-events: none;
+}
+.certificate-entry {
+  font-size: 15px;
+  font-weight: 650;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  text-align: left;
   gap: 12px;
   border-bottom: 1px solid var(--line);
   width: 100%;
-  padding-block: 16px;
+  padding-block: 15px;
+  overflow-wrap: anywhere;
 }
-.credentials > button svg {
+.certificate-entry > svg {
+  color: var(--muted);
+}
+.certificate-entry:hover > svg {
   color: var(--aqua);
+}
+.certificate-icon {
+  display: grid;
+  place-items: center;
+  width: 37px;
+  height: 37px;
+  border-radius: 11px;
+  color: var(--aqua);
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+.certificate-icon[data-category="Workshops"],
+.certificate-icon[data-category="Internships"] {
+  color: #b5aaff;
+}
+.certificate-icon[data-category="Hackathons"],
+.certificate-icon[data-category="Events"] {
+  color: #ffb585;
 }
 .credentials small {
   margin-top: 4px;
+}
+.certificate-pages,
+.certificate-empty {
+  margin: 16px 0;
+}
+.certificate-pages span {
+  color: var(--muted);
+  font-size: 14px;
+  margin-right: auto;
+}
+.certificate-pages button:disabled {
+  opacity: 0.4;
+}
+.additional-training {
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.additional-training summary {
+  font-size: 13px;
+  color: var(--muted);
+}
+.certificate-dialog iframe {
+  display: block;
+  margin-top: 12px;
+  width: 100%;
+  height: min(56dvh, 650px);
+  background: #101828;
+  border-radius: 12px;
+}
+.certificate-dialog .dialog-body > h3 {
+  margin-bottom: 8px;
+}
+.offline-note {
+  padding: 18px 0;
+}
+@media (min-width: 861px) and (max-width: 1100px), (max-width: 510px) {
+  .certificate-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .certificate-filters input,
+  .certificate-filters select {
+    font-size: 16px;
+  }
+  .certificate-entry {
+    font-size: 14px;
+    gap: 9px;
+  }
+  .certificate-dialog .dialog-body {
+    padding: 22px 16px;
+  }
 }
 
 /* Skill constellation */

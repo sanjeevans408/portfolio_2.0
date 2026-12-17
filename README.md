@@ -50,6 +50,12 @@ Use the mode selector in the header to switch views.
 
 **About** includes the career objective, education history, achievements and services. **Experience** groups work history, expandable responsibilities and certificate previews. **Contact** offers email, phone, a résumé download and a message form.
 
+### Certificates
+
+Under **Experience & credentials**, search by subject, issuer or year. Filter courses, internships, hackathons, workshops and events, then select a record to preview the original or [browse the Google Drive folder](https://drive.google.com/drive/folders/1tJ6D20O0xpP192kpPuv-VXke9oYWPlT1?usp=drive_link). The portfolio keeps the catalog available offline and loads each document from Drive only when opened. Earlier training entries without matching files appear separately.
+
+[![Experience and certificates with a searchable list, category filter and Drive folder link](docs/screenshots/certificates.png)](docs/screenshots/certificates.png)
+
 For keyboard navigation, press **Tab** to reach the controls, use **←** and **→** on the focused core or carousel, and press **Esc** to dismiss a dialog. On a touchscreen, swipe across the project cards. The site respects reduced-motion preferences and displays an SVG illustration when WebGL 2 is unavailable.
 
 ## Featured projects
@@ -81,6 +87,7 @@ Sanjeev Ai answers from the records in [src/data](src/data). The browser runs [t
 | “Explain Nemo’s architecture.” | The path from the browser through Flask and the model API to the streamed response |
 | “What are its features?” | A follow-up about Nemo when asked after the previous question |
 | “Where did he intern?” | Experience records |
+| “Show his MongoDB certificates.” | Matching course titles, dates and links to the originals on Drive |
 | “Open résumé” | A link to the bundled PDF |
 
 ### Test an offline reload
@@ -147,7 +154,8 @@ The [seed script](server/seed.js) **deletes all existing project records** befor
 | To change | Edit |
 | --- | --- |
 | Bio, roles, résumé path and social links | [profile.ts](src/data/profile.ts), [socials.ts](src/data/socials.ts) and [public/documents](public/documents) |
-| Education, work, awards and services | [experience.ts](src/data/experience.ts), [certificates.ts](src/data/certificates.ts), [achievements.ts](src/data/achievements.ts) and [services.ts](src/data/services.ts) |
+| Education, work, awards and services | [experience.ts](src/data/experience.ts), [achievements.ts](src/data/achievements.ts) and [services.ts](src/data/services.ts) |
+| Certificate catalog | [certificates.json](server/certificates.json) supplies both assistants and the website. Add the title, category, Drive file ID and available issuer or date, then rebuild. New files in Drive are not indexed automatically. [certificates.ts](src/data/certificates.ts) holds the folder link and other training. |
 | Technologies and related work | [skills.ts](src/data/skills.ts) and the skill groups, descriptions and matching rules in [lab.ts](src/data/lab.ts) |
 | Project cards, screenshots and links | [projects.ts](src/data/projects.ts) and [public/images/projects](public/images/projects) |
 | Colors, typography and responsive layout | [index.css](src/index.css), [hero.css](src/hero.css) and [systems.css](src/systems.css) |

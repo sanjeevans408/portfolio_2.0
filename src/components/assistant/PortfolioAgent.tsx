@@ -19,6 +19,7 @@ const prompts = [
   "Recommend AI projects",
   "Explain AssetFlow’s architecture",
   "Where did he intern?",
+  "Show his certificates",
   "Open résumé",
 ];
 const welcome: Answer = {

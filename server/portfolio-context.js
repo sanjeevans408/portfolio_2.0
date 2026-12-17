@@ -1,3 +1,5 @@
+const certificates = require("./certificates.json");
+
 module.exports = {
   name: "Sanjeevan M",
   roles: ["Full Stack Developer", "AI Developer", "Python Developer", "Data Analyst"],
@@ -11,10 +13,13 @@ module.exports = {
   graduationYear: "2027",
   stats: {
     projects: "20+",
-    certificates: "12+",
+    certificates: String(certificates.length),
     technologies: "25+",
     yearsExperience: "2+",
   },
+  certificates: certificates.map(({ title, organization, date, category }) => ({
+    title, organization, date, category,
+  })),
   contact: {
     email: "sanjeevan28060@gmail.com",
     phone: "+91 9047332065",

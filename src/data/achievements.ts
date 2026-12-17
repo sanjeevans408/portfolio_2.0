@@ -16,8 +16,8 @@ export const achievements: Achievement[] = [
   },
   {
     value: profile.stats.certificates,
-    label: "Certificates earned",
-    description: "Continuous learning across development, cloud, data, and AI.",
+    label: "Certificates on Drive",
+    description: "Courses, internships, workshops, hackathons and events.",
     command: "learning.progress",
   },
   {

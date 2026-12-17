@@ -12,6 +12,8 @@ const vite = await createServer({
 after(() => vite.close());
 const { answer } = await vite.ssrLoadModule("/src/lib/knowledge.ts");
 const { projects } = await vite.ssrLoadModule("/src/data/projects.ts");
+const { certificates, certificateFolder, searchCertificates } =
+  await vite.ssrLoadModule("/src/data/certificates.ts");
 const { modules, applications, related, studies } = await vite.ssrLoadModule("/src/data/lab.ts");
 
 test("Offline answers distinguish technologies, contact and unknown personal details", () => {
@@ -23,12 +25,40 @@ test("Offline answers distinguish technologies, contact and unknown personal det
     ["Where did he intern?", "Infotact"],
     ["What is his degree?", "Anna University"],
     ["Skills in database development", "PostgreSQL"],
-    ["What are his certifications?", "Cloud Computing"],
+    ["What are his certifications?", "AWS Shared Responsibility Model"],
     ["What about his salary?", "isn’t listed"],
     ["Tell me about quantum optics", "couldn’t find"],
     ["Which projects use Docker?", "isn’t explicitly listed"],
   ])
     assert.ok(answer(query).text.includes(phrase), query);
+});
+
+test("Drive documents have distinct working link formats and a searchable catalog", () => {
+  assert.equal(new Set(certificates.map((item) => item.driveId)).size, certificates.length);
+  for (const item of certificates) {
+    assert.ok(item.title && item.category && (item.organization || item.date));
+    assert.match(item.driveId, /^[a-zA-Z0-9_-]+$/);
+    const url = "https://drive.google.com/file/d/" + item.driveId;
+    assert.equal(item.credential, url + "/view");
+    assert.equal(item.preview, url + "/preview");
+    assert.ok(searchCertificates(item.title, item.category).includes(item));
+  }
+  assert.equal(searchCertificates("Round", "Hackathons").length, 3);
+  assert.equal(searchCertificates("Infotact", "Internships").length, 1);
+  assert.equal(searchCertificates("MongoDB", "Hackathons").length, 0);
+});
+
+test("The offline assistant uses the Drive catalog for counts, originals and missing documents", () => {
+  const overview = answer("How many certificates does he have?");
+  assert.ok(overview.text.startsWith(certificates.length + " certificates"));
+  assert.ok(overview.actions.some((action) => action.url === certificateFolder));
+  assert.ok(answer("Open certificates").actions[0].section === "certificates");
+  const aws = answer("Open the AWS certificate");
+  assert.match(aws.text, /Shared Responsibility Model/);
+  assert.ok(aws.actions.some((action) => action.url === searchCertificates("AWS")[0].credential));
+  assert.match(answer("What are his hackathons?").text, /Prasunethon/);
+  assert.match(answer("Kaggle certificate").text, /without a Drive file/);
+  assert.match(answer("Is there a Kubernetes certificate?").text, /couldn’t find/);
 });
 
 test("Misspellings, project follow-ups and navigation", () => {
