@@ -1,38 +1,30 @@
-import { Suspense } from "react";
+import { MotionConfig } from "framer-motion";
 import MainLayout from "./layouts/MainLayout";
 import Hero from "./components/hero/Hero";
 import About from "./components/about/About";
 import Skills from "./components/skills/Skills";
 import Projects from "./components/projects/Projects";
 import Experience from "./components/experience/Experience";
-import Certificates from "./components/certificates/Certificates";
-import Achievements from "./components/achievements/Achievements";
-import Services from "./components/services/Services";
 import Contact from "./components/contact/Contact";
-import PortfolioAgent from "./components/assistant/PortfolioAgent";
-import Loader from "./components/common/Loader";
-import AnimatedSection from "./components/common/AnimatedSection";
-import { useDynamicColors } from "./utils/useDynamicColors";
+import PortfolioAgent, { IntelligenceCenter } from "./components/assistant/PortfolioAgent";
+import ClientChallenge from "./components/game/ClientChallenge";
+import { useNexus } from "./lib/nexus";
 
-function App() {
-  useDynamicColors();
-
+export default function App() {
+  const recruiter = useNexus((s) => s.recruiter);
   return (
-    <Suspense fallback={<Loader />}>
+    <MotionConfig reducedMotion={recruiter ? "always" : "user"}>
       <MainLayout>
-        <AnimatedSection><Hero /></AnimatedSection>
-        <AnimatedSection><About /></AnimatedSection>
-        <AnimatedSection><Skills /></AnimatedSection>
-        <AnimatedSection><Projects /></AnimatedSection>
-        <AnimatedSection><Experience /></AnimatedSection>
-        <AnimatedSection><Achievements /></AnimatedSection>
-        <AnimatedSection><Certificates /></AnimatedSection>
-        <AnimatedSection><Services /></AnimatedSection>
-        <AnimatedSection><Contact /></AnimatedSection>
+        <Hero />
+        <About />
+        <Skills />
+        <Projects />
+        <Experience />
+        <IntelligenceCenter />
+        <ClientChallenge />
+        <Contact />
       </MainLayout>
       <PortfolioAgent />
-    </Suspense>
+    </MotionConfig>
   );
 }
-
-export default App;

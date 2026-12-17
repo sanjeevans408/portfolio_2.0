@@ -6,8 +6,9 @@ const ProjectSchema = new mongoose.Schema({
   description: { type: String, required: true },
   image: { type: String, required: true },
   tech: { type: [String], required: true },
-  live: { type: String, required: true },
-  github: { type: String, required: true },
+  live: String,
+  github: String,
+  githubLabel: String,
   features: { type: [String], default: [] },
 });
 

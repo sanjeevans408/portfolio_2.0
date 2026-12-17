@@ -15,7 +15,7 @@
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
-import { useRef, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
@@ -39,8 +39,8 @@ function Fish({
   speed = 1,
   scale = 1,
   phaseOffset = 0,
-  bodyColor = "#1a8fff",
-  finColor = "#00cfff",
+  bodyColor = "#7c6cff",
+  finColor = "#65f5e2",
 }: FishProps) {
   const groupRef    = useRef<THREE.Group>(null);
   const tailRef     = useRef<THREE.Group>(null);
@@ -92,7 +92,7 @@ function Fish({
   );
 
   /* ── Animation ──────────────────────────────────────────────── */
-  useFrame((state) => {
+  useFrame((state, delta) => {
     if (!groupRef.current) return;
     const t = state.clock.elapsedTime * speed + phaseOffset;
 
@@ -111,10 +111,11 @@ function Fish({
     /* Smooth look-at (rotate to face direction of travel) */
     if (Math.abs(dx) + Math.abs(dz) > 0.0005) {
       const target = Math.atan2(dx, dz);
-      groupRef.current.rotation.y = THREE.MathUtils.lerp(
+      groupRef.current.rotation.y = THREE.MathUtils.damp(
         groupRef.current.rotation.y,
         target,
-        0.09
+        7,
+        delta
       );
     }
 
@@ -278,7 +279,7 @@ function Plankton({ count = 320 }: { count?: number }) {
       positions[i * 3 + 1] = (Math.random() - 0.5) * 14;
       positions[i * 3 + 2] = (Math.random() - 0.5) * 14;
 
-      c.setHSL(0.48 + Math.random() * 0.22, 0.80, 0.58); // cyan → teal palette
+      c.setHSL(0.48 + Math.random() * 0.24, 0.72, 0.66); // aqua → iris palette
       colors[i * 3 + 0] = c.r;
       colors[i * 3 + 1] = c.g;
       colors[i * 3 + 2] = c.b;
@@ -335,10 +336,34 @@ function CausticLights() {
 
   return (
     <>
-      <pointLight ref={l1} color="#00d4ff" distance={16} decay={1.5} />
-      <pointLight ref={l2} color="#6040ff" distance={13} decay={1.5} />
+      <pointLight ref={l1} color="#65f5e2" distance={16} decay={1.5} />
+      <pointLight ref={l2} color="#9d8cff" distance={13} decay={1.5} />
     </>
   );
+}
+
+function CameraDrift() {
+  const pointer = useRef({ x: 0, y: 0 });
+
+  useEffect(() => {
+    const updatePointer = (event: PointerEvent) => {
+      pointer.current = {
+        x: event.clientX / window.innerWidth - 0.5,
+        y: event.clientY / window.innerHeight - 0.5,
+      };
+    };
+    window.addEventListener("pointermove", updatePointer, { passive: true });
+    return () => window.removeEventListener("pointermove", updatePointer);
+  }, []);
+
+  useFrame(({ camera, clock }, delta) => {
+    const pulse = Math.sin(clock.elapsedTime * 0.22) * 0.14;
+    camera.position.x = THREE.MathUtils.damp(camera.position.x, pointer.current.x * 0.7, 3, delta);
+    camera.position.y = THREE.MathUtils.damp(camera.position.y, -pointer.current.y * 0.45 + pulse, 3, delta);
+    camera.lookAt(0, 0, 0);
+  });
+
+  return null;
 }
 
 /* ═══════════════════════════════════════════════════════════════
@@ -350,14 +375,15 @@ export default function FishScene() {
     <Canvas
       camera={{ position: [0, 0, 8], fov: 60 }}
       style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
-      gl={{ antialias: true, alpha: true }}
-      dpr={[1, 2]}
+      gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+      dpr={[1, 1.75]}
     >
       {/* Deep-ocean atmosphere */}
-      <fog attach="fog" args={["#030f1c", 10, 30]} />
-      <ambientLight color="#0a2050" intensity={0.85} />
-      <directionalLight position={[2, 8, 4]} color="#60b8ff" intensity={0.70} />
+      <fog attach="fog" args={["#070b18", 10, 30]} />
+      <ambientLight color="#172545" intensity={0.85} />
+      <directionalLight position={[2, 8, 4]} color="#dceaff" intensity={0.70} />
       <CausticLights />
+      <CameraDrift />
 
       {/* ── Main fish (large, foreground) */}
       <Fish
@@ -366,8 +392,8 @@ export default function FishScene() {
         speed={0.65}
         scale={1.5}
         phaseOffset={0}
-        bodyColor="#006de6"
-        finColor="#00aaff"
+        bodyColor="#6559d9"
+        finColor="#65f5e2"
       />
 
       {/* ── Companion 1 – teal, mid depth */}
@@ -377,8 +403,8 @@ export default function FishScene() {
         speed={1.10}
         scale={0.78}
         phaseOffset={Math.PI * 0.80}
-        bodyColor="#0099bb"
-        finColor="#00ffdd"
+        bodyColor="#36cdbd"
+        finColor="#a6fff5"
       />
 
       {/* ── Companion 2 – purple/pink, shallow */}
@@ -388,8 +414,8 @@ export default function FishScene() {
         speed={0.85}
         scale={0.60}
         phaseOffset={Math.PI * 1.50}
-        bodyColor="#9933ff"
-        finColor="#ff66cc"
+        bodyColor="#a384ff"
+        finColor="#ff9fb7"
       />
 
       {/* ── Companion 3 – green, far background */}
@@ -399,8 +425,8 @@ export default function FishScene() {
         speed={0.50}
         scale={0.40}
         phaseOffset={Math.PI * 0.40}
-        bodyColor="#00bb66"
-        finColor="#00ffaa"
+        bodyColor="#496ac8"
+        finColor="#65f5e2"
       />
 
       <BubbleSystem count={55} />

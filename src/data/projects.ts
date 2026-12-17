@@ -5,8 +5,9 @@ export interface Project {
   description: string;
   image: string;
   tech: string[];
-  live: string;
-  github: string;
+  live?: string;
+  github?: string;
+  githubLabel?: string;
   features?: string[];
   category: "fullstack" | "ai" | "realtime" | "ml" | "tools";
 }
@@ -20,8 +21,9 @@ export const projects: Project[] = [
       "Enterprise asset management system with RBAC, async APIs, JWT authentication, and real-time WebSocket notifications.",
     image: "/images/projects/assetflow.png",
     tech: ["FastAPI", "SQLAlchemy", "WebSocket", "React", "Vite", "JWT"],
-    live: "https://assetflow.onrender.com/",
-    github: "https://github.com/sanjeevans408/assetflow",
+    // The previous assetflow.onrender.com demo did not respond.
+    github: "https://github.com/sanjeevans408/techfalcon-odoo-hackathon-2026",
+    githubLabel: "GitHub · Express build",
     features: [
       "Role-Based Access Control (RBAC)",
       "Async REST APIs with FastAPI",
@@ -40,7 +42,7 @@ export const projects: Project[] = [
     image: "/images/projects/chatbot.png",
     tech: ["NVIDIA NIM API", "Flask", "LLM", "Python", "SSE", "JavaScript"],
     live: "https://chat-bot-2hxs.onrender.com/",
-    github: "https://github.com/sanjeevans408/ai-chatbot",
+    github: "https://github.com/sanjeevans408/CHAT_BOT",
     features: [
       "NVIDIA NIM API integration",
       "Real-time SSE streaming",
@@ -59,7 +61,7 @@ export const projects: Project[] = [
     image: "/images/projects/realchat.png",
     tech: ["Flask-SocketIO", "MongoDB Atlas", "JavaScript", "HTML/CSS"],
     live: "https://realchat-8pip.onrender.com/",
-    github: "https://github.com/sanjeevans408/realtime-chat",
+    github: "https://github.com/sanjeevans408/realchat",
     features: [
       "Real-time WebSocket messaging",
       "Multi-user group chat",
@@ -77,8 +79,6 @@ export const projects: Project[] = [
       "ML ensemble win-probability engine with 10,000+ Monte Carlo scenarios per match and an interactive HTML dashboard.",
     image: "/images/projects/ipl.png",
     tech: ["XGBoost", "Random Forest", "Monte Carlo", "Python", "Pandas", "NumPy"],
-    live: "https://sanjeevans408.github.io/ipl-predictor/",
-    github: "https://github.com/sanjeevans408/ipl-predictor",
     features: [
       "XGBoost + Random Forest ensemble",
       "10,000+ Monte Carlo simulations",
@@ -113,10 +113,11 @@ export const projects: Project[] = [
     title: "Gym Management System",
     description:
       "Complete gym website with membership management, admin dashboard, and payment integration.",
-    image: "/images/projects/gym.png",
+    image: "/images/projects/gym.webp",
     tech: ["React", "Node.js", "MongoDB", "Stripe"],
     live: "https://gym-app-0t57.onrender.com/",
-    github: "https://github.com/sanjeevans408/gym-management",
+    github: "https://github.com/sanjeevans408/Gym_app",
+    githubLabel: "GitHub · Python build",
     features: [
       "Membership management system",
       "Admin dashboard",

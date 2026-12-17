@@ -1,134 +1,118 @@
-import { motion } from "framer-motion";
-import { skillCategories } from "../../data/skills";
+import { useRef } from "react";
+import {
+  ArrowUpRight,
+  Boxes,
+  BrainCircuit,
+  ChartNoAxesCombined,
+  Database,
+  Monitor,
+  Server,
+  Workflow,
+} from "lucide-react";
+import Section from "../common/Section";
+import { modules, applications, related } from "../../data/lab";
+import { navigate, useNexus, useStill } from "../../lib/nexus";
 
-const levelColors: Record<string, string> = {
-  beginner: "#6b7280",
-  intermediate: "#f59e0b",
-  advanced: "#10b981",
-  expert: "#00f5ff",
-};
-
-const levelLabels: Record<string, string> = {
-  beginner: "Beginner",
-  intermediate: "Intermediate",
-  advanced: "Advanced",
-  expert: "Expert",
-};
+const icons = [Monitor, Server, Database, BrainCircuit, ChartNoAxesCombined, Workflow];
+const nodes = modules.map((group, i) => {
+  const a = ((i - 1) * Math.PI) / 3;
+  return { group, x: 50 + Math.cos(a) * 35, y: 50 + Math.sin(a) * 40 };
+});
 
 export default function Skills() {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.08 },
-    },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 16 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.5 },
-    },
-  };
-
+  const { skill, set, recruiter } = useNexus();
+  const still = useStill();
+  const space = useRef<HTMLDivElement>(null);
+  const selected = modules.find((m) => m.skills.some((s) => s.name === skill)) ?? modules[0];
+  const work = related(skill);
   return (
-    <section
-      id="skills"
-      className="relative py-20 px-6 md:px-12 bg-black border-b border-white/10"
-    >
-      <div className="max-w-7xl mx-auto">
-        <motion.h2
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8 }}
-          viewport={{ once: true }}
-          className="text-5xl md:text-6xl font-black mb-4 text-cyan-400"
+    <Section id="skills" index="03" label="Knowledge engine" title="Technical skills">
+      <div className="skill-layout">
+        <div
+          ref={space}
+          className="network panel"
+          onPointerMove={(e) => {
+            if (still || e.pointerType !== "mouse") return;
+            const bounds = e.currentTarget.getBoundingClientRect();
+            e.currentTarget.style.setProperty(
+              "--spin",
+              ((e.clientX - bounds.left) / bounds.width - 0.5) * 14 + "deg",
+            );
+            e.currentTarget.style.setProperty(
+              "--tip",
+              ((e.clientY - bounds.top) / bounds.height - 0.5) * -14 + "deg",
+            );
+          }}
+          onPointerLeave={() => {
+            space.current?.style.removeProperty("--spin");
+            space.current?.style.removeProperty("--tip");
+          }}
         >
-          Skills & Expertise
-        </motion.h2>
-        <motion.p
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          transition={{ delay: 0.2, duration: 0.6 }}
-          viewport={{ once: true }}
-          className="text-zinc-400 text-lg mb-16 max-w-xl"
-        >
-          A practical toolkit built through internships, freelance work, and shipped products.
-        </motion.p>
-
-        <motion.div
-          className="grid md:grid-cols-2 xl:grid-cols-3 gap-8"
-          variants={containerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true }}
-        >
-          {skillCategories.map((cat, catIdx) => (
-            <motion.div
-              key={catIdx}
-              variants={itemVariants}
-              className="terminal-card rounded-xl p-6 space-y-5"
-            >
-              {/* Category header */}
-              <div className="flex items-center gap-3 mb-2">
-                <span className="text-2xl" aria-hidden="true">{cat.icon}</span>
-                <h3
-                  className="text-lg font-bold tracking-wide"
-                  style={{ color: cat.color }}
+          <div className="constellation">
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+              <polygon
+                points={nodes.map((n) => n.x + "," + n.y).join(" ")}
+                fill="none"
+                stroke="#9d8cff66"
+                strokeWidth=".22"
+              />
+              {nodes.map(({ group, x, y }) => (
+                <line
+                  key={group.category}
+                  x1="50"
+                  y1="50"
+                  x2={x}
+                  y2={y}
+                  stroke={group === selected ? "#65f5e2" : "#858cf182"}
+                  strokeDasharray=".7 1"
+                  strokeWidth=".27"
+                />
+              ))}
+            </svg>
+            <div className="network-heart">
+              <Boxes size={36} />
+            </div>
+            {nodes.map(({ group, x, y }, i) => {
+              const Icon = icons[i];
+              return (
+                <button
+                  key={group.category}
+                  style={{ left: x + "%", top: y + "%" }}
+                  aria-pressed={group === selected}
+                  onClick={() => set({ skill: group.skills[0].name })}
                 >
-                  {cat.category}
-                </h3>
-              </div>
-
-              {/* Skills with proficiency bars */}
-              <div className="space-y-3">
-                {cat.skills.map((skill, i) => (
-                  <div key={i} className="space-y-1">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm font-medium text-zinc-200">
-                        {skill.name}
-                      </span>
-                      <div className="flex items-center gap-2">
-                        <span
-                          className="text-[10px] font-bold px-2 py-0.5 rounded-full border"
-                          style={{
-                            color: levelColors[skill.level],
-                            borderColor: `${levelColors[skill.level]}40`,
-                            background: `${levelColors[skill.level]}10`,
-                          }}
-                        >
-                          {levelLabels[skill.level]}
-                        </span>
-                        <span className="text-xs text-zinc-500 font-mono">
-                          {skill.proficiency}%
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Animated proficiency bar */}
-                    <div className="h-1 rounded-full bg-white/10 overflow-hidden">
-                      <motion.div
-                        className="h-full rounded-full"
-                        style={{ background: cat.color }}
-                        initial={{ width: 0 }}
-                        whileInView={{ width: `${skill.proficiency}%` }}
-                        transition={{ duration: 0.9, delay: i * 0.05, ease: "easeOut" }}
-                        viewport={{ once: true }}
-                      />
-                    </div>
-
-                    <p className="text-[10px] text-zinc-600 font-mono">
-                      {skill.yearsOfExperience}yr{skill.yearsOfExperience !== 1 ? "s" : ""} experience
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </motion.div>
-          ))}
-        </motion.div>
+                  <Icon size={22} />
+                  {group.category}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <div className="skill-detail panel">
+          <span className="micro">{selected.category}</span>
+          <div className="chips">
+            {(recruiter ? modules.flatMap((m) => m.skills) : selected.skills).map((s) => (
+              <button key={s.name} aria-pressed={s.name === skill} onClick={() => set({ skill: s.name })}>
+                {s.name}
+              </button>
+            ))}
+          </div>
+          <div aria-live="polite">
+            <h3>{skill}</h3>
+            <p>{applications[skill]}</p>
+            <h4>Related projects</h4>
+            {work.length ? (
+              work.map((p) => (
+                <button className="text-link" onClick={() => navigate("projects", p.slug)} key={p.id}>
+                  {p.title} <ArrowUpRight size={15} />
+                </button>
+              ))
+            ) : (
+              <p>No featured project explicitly lists this technology.</p>
+            )}
+          </div>
+        </div>
       </div>
-    </section>
+    </Section>
   );
 }

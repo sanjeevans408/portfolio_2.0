@@ -5,6 +5,7 @@ export interface Certificate {
   date: string;
   credential?: string;
   image?: string;
+  preview?: string;
   featured?: boolean;
 }
 
@@ -36,7 +37,8 @@ export const certificates: Certificate[] = [
     title: "Cloud Computing",
     organization: "AWS",
     date: "2024",
-    image: "/images/certificates/cloud-computing.jpg",
+    credential: "https://drive.google.com/file/d/1tZXRn5C63DOsMf7CACzy9BxsbdRiPLDJ/view",
+    preview: "https://drive.google.com/file/d/1tZXRn5C63DOsMf7CACzy9BxsbdRiPLDJ/preview",
     featured: true,
   },
   {
@@ -64,5 +66,32 @@ export const certificates: Certificate[] = [
     title: "N8N Automation",
     organization: "N8N Community",
     date: "2024",
+  },
+  {
+    id: 9,
+    title: "HackACE 2026",
+    organization: "HackACE",
+    date: "2026",
+    credential: "https://drive.google.com/file/d/1BSDFqB5mZtpzt8pg1luHCuJ-kqeJikhD/view",
+    preview: "https://drive.google.com/file/d/1BSDFqB5mZtpzt8pg1luHCuJ-kqeJikhD/preview",
+    featured: true,
+  },
+  {
+    id: 10,
+    title: "HackNIMA 2026",
+    organization: "HackNIMA",
+    date: "2026",
+    credential: "https://drive.google.com/file/d/1xgNELAUDE72ztvMSwU_wRr9DbptmNCSg/view",
+    preview: "https://drive.google.com/file/d/1xgNELAUDE72ztvMSwU_wRr9DbptmNCSg/preview",
+    featured: true,
+  },
+  {
+    id: 11,
+    title: "Workshop Completion Certificate",
+    organization: "CodeEmy Technologies",
+    date: "2025",
+    credential: "https://drive.google.com/file/d/1OrC3G136Wt7BvEjXN2Jc9D6kMnyGus3k/view",
+    preview: "https://drive.google.com/file/d/1OrC3G136Wt7BvEjXN2Jc9D6kMnyGus3k/preview",
+    featured: true,
   },
 ];

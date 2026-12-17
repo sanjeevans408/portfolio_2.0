@@ -1,269 +1,223 @@
-import { useEffect, useMemo, useRef, useState } from "react";
-import { Bot, Loader2, MessageSquarePlus, Send, Sparkles, WifiOff, X } from "lucide-react";
-import { apiUrl } from "../../lib/api";
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowUpRight,
+  AudioLines,
+  Maximize2,
+  Minimize2,
+  RotateCcw,
+  Send,
+  Sparkles,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
+import { answer, type Action, type Answer } from "../../lib/knowledge";
+import { navigate, useNexus } from "../../lib/nexus";
+import Dialog from "../common/Dialog";
+import Section from "../common/Section";
 
-type ChatMessage = {
-  role: "user" | "assistant";
-  content: string;
-};
-
-const starterPrompts = [
-  "What are Sanjeevan's main skills?",
-  "Show me the best projects.",
-  "How can I contact him?",
+const prompts = [
+  "Recommend AI projects",
+  "Explain AssetFlow’s architecture",
+  "Where did he intern?",
+  "Open résumé",
 ];
-
-function getOfflineReply(question: string) {
-  const query = question.toLowerCase();
-
-  if (query.includes("skill") || query.includes("technology")) {
-    return "I’m offline, but Sanjeevan’s key skills include React, TypeScript, Node.js, Python, MongoDB, SQL, and AI/ML automation.";
+const welcome: Answer = {
+  text: "Hi, I’m Sanjeev Ai. Ask about Sanjeevan’s work or tell me what you’re hiring for.",
+};
+type Entry = Answer & { question?: string };
+const historyKey = "nexus.conversation.v1";
+function fromSession(): Entry[] {
+  try {
+    const questions = JSON.parse(sessionStorage.getItem(historyKey) ?? "[]");
+    const entries: Entry[] = [welcome];
+    for (const question of questions)
+      entries.push({ question, ...answer(question, entries.at(-1)?.subject) });
+    return entries;
+  } catch {
+    return [welcome];
   }
-  if (query.includes("project")) {
-    return "I’m offline, so I can’t look up extra details. You can still browse the Projects section for Sanjeevan’s highlighted work.";
-  }
-  if (query.includes("contact") || query.includes("email") || query.includes("reach")) {
-    return "I’m offline, but the Contact section is available on this page and contains the best ways to reach Sanjeevan.";
-  }
+}
 
-  return "I’m currently offline, so I can’t reach the portfolio assistant. Please check your connection and try again, or browse the portfolio sections directly.";
+function Orb() {
+  return (
+    <span className="agent-orb" aria-hidden>
+      <i />
+    </span>
+  );
+}
+
+export function IntelligenceCenter() {
+  const set = useNexus((s) => s.set);
+  return (
+    <Section id="agent" index="06" label="Intelligence center" title="Meet Sanjeev Ai">
+      <div className="panel agent-feature">
+        <Orb />
+        <div>
+          <h3>What would you like to know?</h3>
+          <p>
+            Find a project that fits your team, explore an architecture or ask about my background. Answers
+            come from local portfolio data, even offline.
+          </p>
+          <button className="btn primary" onClick={() => set({ agent: true })}>
+            Ask Sanjeev Ai <Sparkles size={17} />
+          </button>
+        </div>
+      </div>
+    </Section>
+  );
+}
+
+function Link({ action, close }: { action: Action; close: () => void }) {
+  if (action.url)
+    return (
+      <a href={action.url} target="_blank" rel="noreferrer">
+        {action.label}
+        <ArrowUpRight size={13} />
+      </a>
+    );
+  return (
+    <button
+      onClick={() => {
+        close();
+        if (action.skill) useNexus.getState().set({ skill: action.skill });
+        if (action.section === "services") document.getElementById("services")?.setAttribute("open", "");
+        navigate(action.section!, action.project);
+      }}
+    >
+      {action.label}
+      <ArrowUpRight size={13} />
+    </button>
+  );
 }
 
 export default function PortfolioAgent() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [input, setInput] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
-  const [isOnline, setIsOnline] = useState(() => navigator.onLine);
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      role: "assistant",
-      content:
-        "Hi, I’m Sanjeevan’s portfolio assistant. Ask me about skills, projects, services, or contact details.",
-    },
-  ]);
-  const endRef = useRef<HTMLDivElement | null>(null);
-
-  const hasMessages = useMemo(() => messages.length > 1, [messages.length]);
+  const { agent, set } = useNexus();
+  const [input, type] = useState("");
+  const [wide, expand] = useState(false);
+  const [speak, voice] = useState(false);
+  const [entries, update] = useState<Entry[]>(fromSession);
+  const log = useRef<HTMLDivElement>(null);
+  const question = useRef<HTMLInputElement>(null);
+  const speech = window.speechSynthesis;
+  const close = () => {
+    set({ agent: false });
+    if (speak) speech?.cancel();
+  };
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, isOpen]);
-
+    if (!agent) return;
+    question.current?.focus({ preventScroll: true });
+    if (log.current) log.current.scrollTop = log.current.scrollHeight;
+  }, [agent, entries]);
   useEffect(() => {
-    const goOnline = () => setIsOnline(true);
-    const goOffline = () => setIsOnline(false);
-
-    window.addEventListener("online", goOnline);
-    window.addEventListener("offline", goOffline);
-    return () => {
-      window.removeEventListener("online", goOnline);
-      window.removeEventListener("offline", goOffline);
-    };
-  }, []);
-
-  async function sendMessage(text: string) {
-    const trimmed = text.trim();
-    if (!trimmed || isLoading) {
-      return;
-    }
-
-    const nextMessages: ChatMessage[] = [
-      ...messages,
-      { role: "user", content: trimmed },
-    ];
-
-    setMessages(nextMessages);
-    setInput("");
-
-    if (!isOnline) {
-      setMessages((current) => [
-        ...current,
-        { role: "assistant", content: getOfflineReply(trimmed) },
-      ]);
-      return;
-    }
-
-    setIsLoading(true);
-
     try {
-      const response = await fetch(apiUrl("/api/assistant/chat"), {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ messages: nextMessages }),
-      });
+      sessionStorage.setItem(historyKey, JSON.stringify(entries.slice(1).map((e) => e.question)));
+    } catch {
+      /* History still works in memory when browser storage is unavailable. */
+    }
+  }, [entries]);
 
-      const body = await response.text();
-      const data = body ? JSON.parse(body) : null;
-
-      if (!response.ok) {
-        if (response.status === 502 || response.status === 503) {
-          setIsOnline(false);
-          setMessages((current) => [
-            ...current,
-            { role: "assistant", content: getOfflineReply(trimmed) },
-          ]);
-          return;
-        }
-        throw new Error(data?.error || "The assistant could not respond.");
-      }
-
-      setMessages((current) => [
-        ...current,
-        {
-          role: "assistant",
-          content: typeof data?.reply === "string" ? data.reply : "I could not generate a reply right now.",
-        },
-      ]);
-    } catch (error) {
-      if (error instanceof TypeError || !navigator.onLine) {
-        setIsOnline(false);
-        setMessages((current) => [
-          ...current,
-          { role: "assistant", content: getOfflineReply(trimmed) },
-        ]);
-        return;
-      }
-      setMessages((current) => [
-        ...current,
-        {
-          role: "assistant",
-          content:
-            error instanceof Error
-              ? error.message
-              : "Something went wrong while contacting the assistant.",
-        },
-      ]);
-    } finally {
-      setIsLoading(false);
+  function send(text: string) {
+    const q = text.trim();
+    if (!q) return;
+    const result = answer(q, entries.at(-1)?.subject);
+    update([...entries, { question: q, ...result }]);
+    type("");
+    if (speak && speech) {
+      speech.cancel();
+      speech.speak(new SpeechSynthesisUtterance(result.text));
     }
   }
-
   return (
     <>
-      <button
-        type="button"
-        onClick={() => setIsOpen((open) => !open)}
-        className="fixed bottom-6 right-6 z-50 flex items-center gap-2 rounded-full border border-cyan-400/40 bg-slate-950/90 px-4 py-3 text-sm font-semibold text-white shadow-2xl shadow-cyan-500/20 backdrop-blur-xl transition hover:border-cyan-300 hover:text-cyan-200"
-      >
-        <Sparkles size={18} className="text-cyan-400" />
-        Portfolio Agent
+      <button className="launch-agent" aria-label="Ask Sanjeev Ai" onClick={() => set({ agent: true })}>
+        <Orb />
+        <span>Ask Sanjeev Ai</span>
+        <AudioLines size={17} />
       </button>
-
-      {isOpen && (
-        <div className="fixed bottom-24 right-6 z-50 w-[92vw] max-w-md overflow-hidden rounded-3xl border border-white/10 bg-slate-950/95 shadow-2xl shadow-black/60 backdrop-blur-xl">
-          <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
-            <div className="flex items-center gap-3">
-              <div className="rounded-full bg-cyan-400/15 p-2 text-cyan-300">
-                <Bot size={18} />
-              </div>
-              <div>
-                <p className="font-semibold text-white">Sanjeev Agent</p>
-                <p className={`text-xs ${isOnline ? "text-zinc-400" : "text-amber-300"}`}>
-                  {isOnline ? "Powered by NVIDIA NIM" : "Offline mode — limited answers"}
-                </p>
-              </div>
+      {agent && (
+        <Dialog title="Sanjeev Ai" close={close} className={"chat" + (wide ? " wide" : "")}>
+          <div className="chat-header">
+            <Orb />
+            <div>
+              <h4>Sanjeev Ai</h4>
+              <small>Local portfolio data</small>
             </div>
+            {speech && (
+              <button
+                aria-label={speak ? "Mute answers" : "Read answers aloud"}
+                aria-pressed={speak}
+                onClick={() => {
+                  if (speak) speech.cancel();
+                  voice(!speak);
+                }}
+              >
+                {speak ? <Volume2 size={18} /> : <VolumeX size={18} />}
+              </button>
+            )}
             <button
-              type="button"
-              onClick={() => setIsOpen(false)}
-              className="rounded-full p-2 text-zinc-400 transition hover:bg-white/5 hover:text-white"
+              className="resize-chat"
+              aria-label={wide ? "Shrink chat" : "Expand chat"}
+              onClick={() => expand(!wide)}
             >
-              <X size={18} />
+              {wide ? <Minimize2 size={17} /> : <Maximize2 size={17} />}
             </button>
           </div>
-
-          {!isOnline && (
-            <div className="flex items-center gap-2 border-b border-amber-400/20 bg-amber-400/10 px-4 py-2 text-xs text-amber-100">
-              <WifiOff size={14} />
-              Network unavailable. The agent can still provide limited portfolio guidance.
-            </div>
-          )}
-
-          <div className="max-h-[60vh] space-y-4 overflow-y-auto px-4 py-4">
-            {!hasMessages && (
-              <p className="text-sm text-zinc-400">
-                Try one of these:
-              </p>
-            )}
-
-            {!hasMessages && (
-              <div className="flex flex-wrap gap-2">
-                {starterPrompts.map((prompt) => (
-                  <button
-                    key={prompt}
-                    type="button"
-                    onClick={() => sendMessage(prompt)}
-                    className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs text-zinc-200 transition hover:border-cyan-400/40 hover:text-cyan-200"
-                  >
-                    {prompt}
+          <div className="messages" ref={log} role="log" aria-label="Conversation">
+            {entries.map((entry, i) => (
+              <div key={i}>
+                {entry.question && <p className="query">{entry.question}</p>}
+                <p>{entry.text}</p>
+                {entry.actions && (
+                  <div className="chips">
+                    {entry.actions.map((a, j) => (
+                      <Link action={a} close={close} key={j} />
+                    ))}
+                  </div>
+                )}
+              </div>
+            ))}
+            {entries.length === 1 && (
+              <div className="suggestions">
+                {prompts.map((p) => (
+                  <button key={p} onClick={() => send(p)}>
+                    {p}
+                    <ArrowUpRight size={15} />
                   </button>
                 ))}
               </div>
             )}
-
-            {messages.map((message, index) => (
-              <div
-                key={`${message.role}-${index}`}
-                className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}
-              >
-                <div
-                  className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
-                    message.role === "user"
-                      ? "bg-cyan-500 text-slate-950"
-                      : "bg-white/5 text-zinc-100"
-                  }`}
-                >
-                  {message.content}
-                </div>
-              </div>
-            ))}
-
-            {isLoading && (
-              <div className="flex justify-start">
-                <div className="flex items-center gap-2 rounded-2xl bg-white/5 px-4 py-3 text-sm text-zinc-300">
-                  <Loader2 size={16} className="animate-spin text-cyan-400" />
-                  Thinking...
-                </div>
-              </div>
-            )}
-            <div ref={endRef} />
           </div>
-
-          <div className="border-t border-white/10 p-4">
-            <form
-              className="flex gap-2"
-              onSubmit={(event) => {
-                event.preventDefault();
-                void sendMessage(input);
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              send(input);
+            }}
+          >
+            <button
+              type="button"
+              aria-label="Clear conversation"
+              onClick={() => {
+                if (speak) speech.cancel();
+                update([welcome]);
+                type("");
               }}
             >
-              <button
-                type="button"
-                onClick={() => setMessages(messages.slice(0, 1))}
-                className="rounded-2xl border border-white/10 px-3 py-3 text-zinc-300 transition hover:bg-white/5 hover:text-white"
-                title="Reset chat"
-              >
-                <MessageSquarePlus size={18} />
-              </button>
-              <textarea
-                value={input}
-                onChange={(event) => setInput(event.target.value)}
-                placeholder="Ask about the portfolio..."
-                rows={2}
-                className="min-h-[48px] flex-1 resize-none rounded-2xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white outline-none placeholder:text-zinc-500 focus:border-cyan-400/60"
-              />
-              <button
-                type="submit"
-                disabled={isLoading || !input.trim()}
-                className="rounded-2xl bg-cyan-400 px-4 py-3 text-slate-950 transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                <Send size={18} />
-              </button>
-            </form>
-          </div>
-        </div>
+              <RotateCcw size={17} />
+            </button>
+            <input
+              ref={question}
+              value={input}
+              onChange={(e) => type(e.target.value)}
+              placeholder="Ask about the portfolio…"
+              aria-label="Question"
+              maxLength={500}
+            />
+            <button type="submit" aria-label="Send question" disabled={!input.trim()}>
+              <Send size={18} />
+            </button>
+          </form>
+        </Dialog>
       )}
     </>
   );

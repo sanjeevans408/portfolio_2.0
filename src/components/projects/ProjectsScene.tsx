@@ -28,7 +28,8 @@ import { Stars }                          from "@react-three/drei";
 import * as THREE                         from "three";
 import { projects as fallbackProjects, type Project } from "../../data/projects";
 import { apiUrl } from "../../lib/api";
-import ProjectCard3D, { CARD_ACCENTS }    from "./ProjectCard3D";
+import ProjectCard3D from "./ProjectCard3D";
+import { CARD_ACCENTS } from "../../data/lab";
 
 /* ═══════════════════════════════════════════════════════════════
    CONSTANTS
@@ -92,7 +93,7 @@ function Carousel({ projects }: { projects: Project[] }) {
 
     const onPointerUp = (e: PointerEvent) => {
       isDragging.current = false;
-      try { canvas.releasePointerCapture(e.pointerId); } catch (_) { /* noop */ }
+      if (canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
     };
 
     canvas.addEventListener("pointerdown", onPointerDown);
@@ -166,14 +167,14 @@ function SceneLights() {
 
   return (
     <>
-      <ambientLight intensity={0.25} color="#080818" />
-      <directionalLight position={[0, 10, 5]} intensity={0.50} color="#c0d8ff" />
-      {/* Top pulse (cyan) */}
-      <pointLight ref={l0} position={[0, 6, 0]} color="#00f5ff" intensity={1.2} distance={22} decay={1.5} />
+      <ambientLight intensity={0.25} color="#160d28" />
+      <directionalLight position={[0, 10, 5]} intensity={0.50} color="#eadfff" />
+      {/* Top pulse (chartreuse) */}
+      <pointLight ref={l0} position={[0, 6, 0]} color="#65f5e2" intensity={1.2} distance={22} decay={1.5} />
       {/* Orbit 1 – purple */}
       <pointLight ref={l1} position={[-7, 1, 0]} color="#8b5cf6" intensity={1.0} distance={18} decay={1.5} />
-      {/* Orbit 2 – emerald */}
-      <pointLight ref={l2} position={[ 8, 1, 0]} color="#10b981" intensity={0.9} distance={18} decay={1.5} />
+      {/* Orbit 2 – coral */}
+      <pointLight ref={l2} position={[ 8, 1, 0]} color="#ff7f9f" intensity={0.9} distance={18} decay={1.5} />
     </>
   );
 }
@@ -195,7 +196,7 @@ function HoloGrid() {
     <mesh ref={meshRef} position={[0, -3.2, 0]} rotation={[-Math.PI / 2, 0, 0]}>
       <planeGeometry args={[40, 40, 28, 28]} />
       <meshBasicMaterial
-        color="#00f5ff"
+        color="#65f5e2"
         wireframe
         transparent
         opacity={0.045}
@@ -281,10 +282,10 @@ export default function ProjectsScene() {
       id="projects-canvas"
       camera={{ position: [0, 1.5, 9.5], fov: 62 }}
       style={{ width: "100%", height: "100%" }}
-      gl={{ antialias: true, alpha: true }}
-      dpr={[1, 2]}
+      gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
+      dpr={[1, 1.75]}
     >
-      <fog attach="fog" args={["#020812", 14, 32]} />
+      <fog attach="fog" args={["#070b18", 14, 32]} />
 
       <SceneLights />
       <Carousel projects={projects} />

@@ -40,7 +40,7 @@ export const profile = {
 
   resume: "/documents/Sanjeevan_Resume_ATS.pdf",
 
-  profileImage: "/images/profile.jpeg",
+  profileImage: "/images/profile.webp",
 
   stats: {
     projects: "20+",

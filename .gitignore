@@ -12,6 +12,12 @@ dist
 dist-ssr
 *.local
 
+# Local credentials and workspace hosting metadata
+.env
+.env.*
+!.env.example
+.openai/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

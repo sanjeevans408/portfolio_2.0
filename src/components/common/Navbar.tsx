@@ -1,63 +1,121 @@
-import { useState } from "react";
-import { Menu, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowUpRight,
+  BriefcaseBusiness,
+  Check,
+  ChevronDown,
+  Menu,
+  Orbit,
+  Sparkles,
+  X,
+} from "lucide-react";
+import { navigate, sections, useNexus } from "../../lib/nexus";
 
-const navLinks = [
-  { label: "About", href: "#about" },
-  { label: "Skills", href: "#skills" },
-  { label: "Projects", href: "#projects" },
-  { label: "Experience", href: "#experience" },
-  { label: "Achievements", href: "#achievements" },
-  { label: "Certificates", href: "#certificates" },
-  { label: "Contact", href: "#contact" },
+const modes = [
+  { name: "Immersive", Icon: Orbit, detail: "Interactive 3D portfolio" },
+  { name: "Recruiter", Icon: BriefcaseBusiness, detail: "Quick overview and résumé" },
+  { name: "AI Agent", Icon: Sparkles, detail: "Explore by conversation" },
 ];
 
 export default function Navbar() {
-  const [isOpen, setIsOpen] = useState(false);
-
+  const [menu, show] = useState<"links" | "mode" | null>(null);
+  const { section, recruiter, agent, set } = useNexus();
+  const header = useRef<HTMLElement>(null);
+  const current = modes[agent ? 2 : recruiter ? 1 : 0];
+  useEffect(() => {
+    const outside = (event: PointerEvent) => {
+      if (!header.current?.contains(event.target as Node)) show(null);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && menu) {
+        header.current?.querySelector<HTMLButtonElement>('[aria-expanded="true"]')?.focus();
+        show(null);
+      }
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [menu]);
   return (
-    <header className="fixed top-0 left-0 right-0 z-50 border-b border-cyan-300/10 bg-[#05090f]/85 backdrop-blur-xl">
-      <nav className="max-w-7xl mx-auto h-20 flex items-center justify-between px-6 md:px-8">
-        <a href="#" className="font-mono font-bold text-base text-cyan-300 hover:text-emerald-300 transition">
-          &lt;sanjeevan.dev /&gt;
+    <header className="topbar" ref={header}>
+      <div className="wrap top-inner">
+        <a className="brand" href="#hero" onClick={() => show(null)}>
+          <img src="/sanjeev-ai.svg" alt="" />
+          Sanjeev <span>Ai</span>
         </a>
-
-        {/* Desktop Menu */}
-        <div className="hidden md:flex gap-5 lg:gap-7">
-          {navLinks.map((link) => (
+        <nav aria-label="Portfolio" className={menu === "links" ? "expanded" : ""}>
+          {sections.map(([id, label]) => (
             <a
-              key={link.label}
-              href={link.href}
-              className="font-mono text-xs text-zinc-300 hover:text-emerald-300 transition duration-300"
+              key={id}
+              href={"#" + id}
+              aria-current={section === id ? "location" : undefined}
+              className={["agent", "client-challenge", "contact"].includes(id) ? "mobile-link" : ""}
+              onClick={() => show(null)}
             >
-              {link.label}
+              {label}
             </a>
           ))}
+        </nav>
+        <div className="nav-actions">
+          <button
+            className="mode-select"
+            aria-expanded={menu === "mode"}
+            onClick={() => show(menu === "mode" ? null : "mode")}
+          >
+            <current.Icon size={17} /> {current.name} <ChevronDown size={14} />
+          </button>
+          {menu === "mode" && (
+            <div className="mode-menu panel">
+              {modes.map(({ name, Icon, detail }, index) => (
+                <button
+                  key={name}
+                  aria-pressed={current.name === name}
+                  onClick={() => {
+                    show(null);
+                    if (index === 2) set({ agent: true });
+                    else {
+                      set({ recruiter: index === 1 });
+                      navigate("hero");
+                    }
+                  }}
+                >
+                  <Icon size={19} />
+                  <span>
+                    {name} mode<small>{detail}</small>
+                  </span>
+                  {current.name === name && <Check size={16} />}
+                </button>
+              ))}
+            </div>
+          )}
+          <a className="btn secondary nav-contact" href="#contact">
+            Contact <ArrowUpRight size={16} />
+          </a>
+          <button
+            className="nav-agent"
+            aria-label="Ask Sanjeev Ai"
+            onClick={() => {
+              show(null);
+              set({ agent: true });
+            }}
+          >
+            <span className="agent-orb" aria-hidden>
+              <i />
+            </span>
+          </button>
+          <button
+            className="hamburger"
+            aria-label="Navigation menu"
+            aria-expanded={menu === "links"}
+            onClick={() => show(menu === "links" ? null : "links")}
+          >
+            {menu === "links" ? <X /> : <Menu />}
+          </button>
         </div>
-
-        {/* Mobile Menu Button */}
-        <button
-          className="md:hidden"
-          onClick={() => setIsOpen(!isOpen)}
-        >
-          {isOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
-      </nav>
-
-      {/* Mobile Menu */}
-      {isOpen && (
-        <div className="md:hidden bg-black border-b border-white/10">
-          {navLinks.map((link) => (
-            <a
-              key={link.label}
-              href={link.href}
-              className="block px-8 py-4 border-b border-white/5 hover:text-cyan-400 transition"
-              onClick={() => setIsOpen(false)}
-            >
-              {link.label}
-            </a>
-          ))}
-        </div>
-      )}
+      </div>
     </header>
   );
 }
